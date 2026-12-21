@@ -39,7 +39,14 @@ import re
 _PALABRAS_RELLENO = (
     r"ok(?:ay|ey|a|i)?|va|vale|sale|ah|ajá|aja|mmm?|hmm?|eh|este|ya|bueno|pues|"
     r"gracias|grax|muchas|mil|igualmente|saludos|bye|adi[oó]s|"
-    r"(?:ja|je|ji|ha){2,}|lol|:v"
+    r"(?:ja|je|ji|ha){2,}|lol|:v|"
+    # Acuses y cortesías en francés, inglés y portugués (sin respuestas
+    # claras como oui/non/sim/não ni saludos, que sí son una jugada).
+    r"merci|beaucoup|mille|d'accord|parfait|super|cool|bien|tr[eè]s|"
+    r"au revoir|a bient[oô]t|bonne (?:journ[eé]e|soir[eé]e)|voil[aà]|"
+    r"thanks|thank|you|very|much|great|nice|fine|goodbye|see you|see ya|"
+    r"obrigad[oa]|obg|valeu|beleza|tudo|bem|t[aá]|legal|show|bacana|blz|"
+    r"abra[cç]o|tchau|falou"
 )
 # Emojis: símbolos (☺ ✌ ❤ ✅), pictogramas y caras (👍 👌 🙏 😂 🫡), con su
 # selector de variación y el pegamento de los compuestos.

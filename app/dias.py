@@ -21,26 +21,42 @@ from __future__ import annotations
 import re
 import unicodedata
 
-_DIAS = r"lunes|martes|miercoles|jueves|viernes|sabado|domingo"
+_DIAS = (
+    r"lunes|martes|miercoles|jueves|viernes|sabado|domingo|"
+    r"monday|tuesday|wednesday|thursday|friday|saturday|sunday|"
+    r"lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|"
+    r"segunda(?:-feira)?|terca(?:-feira)?|quarta(?:-feira)?|"
+    r"quinta(?:-feira)?|sexta(?:-feira)?"
+)
 _MESES = (
     r"enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|"
-    r"octubre|noviembre|diciembre"
+    r"octubre|noviembre|diciembre|"
+    r"january|february|march|april|may|june|july|august|october|december|"
+    r"janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|"
+    r"novembre|decembre|"
+    r"janeiro|fevereiro|marco|maio|junho|julho|setembro|outubro|dezembro"
 )
 
 _NOMBRA_UN_DIA = re.compile(
     r"\b(?:"
     rf"{_DIAS}|{_MESES}"
     r"|hoy|pasado manana|semana|finde|quincena"
+    r"|today|tonight|tomorrow|weekend|week end|next|this week|next week|"
+    r"the day after tomorrow|coming"
+    r"|aujourd'hui|aujourdhui|demain|apres-demain|ce soir|week-end|"
+    r"prochain|prochaine|semaine"
+    r"|hoje|amanha|fim de semana|final de semana|proxim[oa]"
     # Pedir OTRO día también es nombrar uno: el modelo elige cuál consultar.
     r"|otro dia|otra fecha|otros dias|mas adelante|despues"
     r"|siguiente|proxim[oa]s?"
-    # Fechas con número: «el 20», «día 20», «20 de», «20/10».
-    r"|el \d{1,2}|dia \d{1,2}|\d{1,2} de|\d{1,2}/\d{1,2}|\d{4}-\d{2}-\d{2}"
+    # Fechas con número: «el 20», «día 20», «le 20», «the 20», «20 de», «20/10».
+    r"|el \d{1,2}|dia \d{1,2}|day \d{1,2}|le \d{1,2}|the \d{1,2}"
+    r"|\d{1,2} de|\d{1,2}/\d{1,2}|\d{4}-\d{2}-\d{2}"
     r")\b"
 )
 
-# «mañana» es día, pero «en la mañana»/«por las mañanas» es una franja.
-_MANANA_DIA = re.compile(r"(?<!\bla )(?<!\blas )\bmanana\b")
+# «mañana»/«amanhã» es día, pero «en la mañana»/«de manhã» es una franja.
+_MANANA_DIA = re.compile(r"(?<!\bla )(?<!\blas )\b(?:manana|amanha)\b")
 
 
 def _plano(texto: str) -> str:

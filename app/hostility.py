@@ -27,6 +27,19 @@ HOSTILE_PATTERNS: tuple[re.Pattern[str], ...] = tuple(
         r"\bchafas?\b|\bbasura\b|\bporquer[ií]a\b|\bmierdas?\b|\bculer[oa]s?\b",
         r"p[ií]nches?\s+\w+",
         r"puro humo|pura mentira|puros? cuentos?|es una farsa",
+        # Inglés
+        r"\bfuck\s+(you|off)\b|\bpiece of (shit|crap)\b",
+        r"\b(scammer|scammers|fraud|frauds|trash)\b",
+        r"\b(idiot|idiots|stupid|moron|morons)\b",
+        # Francés
+        r"\bconnard(s)?\b|\bconnasse(s)?\b|\bsalaud(s)?\b|\bsalope(s)?\b",
+        r"\bva te faire foutre\b|\bferme ta gueule\b|\bfous le camp\b",
+        r"\b(escroc|escrocs|arnaque|arnaques)\b",
+        r"\bstupide(s)?\b|\bimb[eé]cile(s)?\b|\babruti(s)?\b",
+        # Portugués
+        r"\bot[aá]ri[oa]s?\b|\bbabaca(s)?\b|\bimbecil\b|\best[uú]pid[oa]s?\b|\bidiotas?\b",
+        r"\bgolpista(s)?\b|\bestelionat[aá]rio(s)?\b|\bvigarista(s)?\b",
+        r"\bvai se foder\b|\bvai tomar no c[uú]\b|\bfoda-se\b|\bmerda(s)?\b",
     )
 )
 

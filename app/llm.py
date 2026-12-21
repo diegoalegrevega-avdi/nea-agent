@@ -96,8 +96,8 @@ def _formato_de_audio(mime: str) -> str:
 # Lo que se le pide al modelo que lee una imagen del lead. Primero la letra,
 # literal: es lo que se pierde (precios, folios, fechas, nombres, montos).
 INSTRUCCION_LEER_IMAGEN = (
-    "Un cliente mandó esta imagen por WhatsApp a un negocio. Contesta en"
-    " español con exactamente dos líneas:\n"
+    "Un cliente mandó esta imagen por WhatsApp a un negocio. Contesta"
+    " con exactamente dos líneas:\n"
     "Texto: todo el texto que se lea en la imagen, literal y completo"
     " (precios, montos, fechas, nombres, números, direcciones, folios),"
     " separando renglones con ' / '. Si no hay texto, escribe (ninguno).\n"
@@ -190,7 +190,6 @@ class OpenAiLlm:
                 resp = await self._client.audio.transcriptions.create(
                     model=self._transcribe_model,
                     file=(filename, data, content_type),
-                    language="es",
                 )
                 text = (getattr(resp, "text", None) or "").strip()
                 if text:
@@ -229,10 +228,11 @@ class OpenAiLlm:
                                 {
                                     "type": "text",
                                     "text": (
-                                        "Transcribe este audio al español. "
-                                        "Responde SOLO con la transcripción "
-                                        "literal, sin comillas, sin comentarios "
-                                        "y sin responder a lo que dice."
+                                        "Transcribe este audio en el idioma en "
+                                        "que se habla. Responde SOLO con la "
+                                        "transcripción literal, sin comillas, "
+                                        "sin comentarios y sin responder a lo "
+                                        "que dice."
                                     ),
                                 },
                                 {

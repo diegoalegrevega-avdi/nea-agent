@@ -170,9 +170,46 @@ def canonical_handoff_reason(reason: str | None) -> str:
     r = (reason or "").strip().lower()
     if r in HANDOFF_REASONS:
         return r
-    if "hostil" in r or "groser" in r or "insult" in r:
+    if any(
+        k in r
+        for k in (
+            "hostil",
+            "groser",
+            "insult",
+            "rude",
+            "aggress",
+            "agresiv",
+            "agress",
+            "hostile",
+            "grossier",
+            "descortes",
+        )
+    ):
         return "hostilidad"
-    if any(k in r for k in ("humano", "persona", "pidi", "lead_request", "hablar")):
+    if any(
+        k in r
+        for k in (
+            "humano",
+            "persona",
+            "pidi",
+            "lead_request",
+            "hablar",
+            "human",
+            "person",
+            "humain",
+            "personne",
+            "agent",
+            "operator",
+            "operador",
+            "agente",
+            "atendente",
+            "pessoa",
+            "speak",
+            "talk",
+            "parler",
+            "falar",
+        )
+    ):
         return "cliente"
     if "error" in r:
         return "error"

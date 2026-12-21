@@ -24,6 +24,7 @@ from app.crm import CrmConflict, CrmError, CrmUnreachable
 from app.crm_brains import DESPACHO_SUPERADO
 from app.formato import a_whatsapp
 from app.hostility import ALERT as HOSTILITY_ALERT, hostile_streak
+from app.idioma import ACUSE_ES, acuse_traspaso
 from app.candados import (
     MANIPULACION_ALERT,
     afirma_agendado,
@@ -711,12 +712,13 @@ async def _responder(
                 segundo,
             )
             await escribiendo.parar()
-            estado = await _send_estado(ctx, conv.id, crm_conv_id, ACUSE_TRASPASO)
+            acuse = acuse_traspaso("\n".join(m.text or "" for m in inbound))
+            estado = await _send_estado(ctx, conv.id, crm_conv_id, acuse)
             if estado == "superado":
                 logger.info("turno %s: superado por una ráfaga nueva — callo", crm_conv_id)
                 return
             if estado == "enviado":
-                await ctx.store.add_message(conv.id, "assistant", ACUSE_TRASPASO)
+                await ctx.store.add_message(conv.id, "assistant", acuse)
             await _safe_handoff(ctx, crm_conv_id, "sin_respuesta", turno)
             await ctx.store.update_conversation(conv.id, phase="cerrada", followup_due_at=None)
             return
@@ -957,7 +959,7 @@ CORRIGE_SILENCIO = (
 )
 # Lo que el lead recibe cuando Nea no logra contestarle: corto, sin prometer
 # nada que no pueda cumplir, y sin datos del negocio que podrían ser falsos.
-ACUSE_TRASPASO = "Dame un momento: una persona de nuestro equipo te atiende en breve."
+ACUSE_TRASPASO = ACUSE_ES
 
 
 def _lo_que_vio(messages: list[dict[str, Any]]) -> str:
