@@ -530,6 +530,16 @@ async def _responder(
     # La zona es la del negocio de ESTE turno (la manda el CRM), no la de la
     # instancia: una Nea atiende a negocios de zonas distintas.
     tz = zona_del_negocio(context, _agent_tz(settings))
+    query_rag = user_text if not turno.releer else ""
+    if not query_rag.strip():
+        query_rag = "\n".join(m.text for m in inbound if m.text)
+    fragmentos_rag: list[dict[str, Any]] = []
+    buscar_conocimiento = getattr(ctx.crm, "buscar_conocimiento", None)
+    if query_rag.strip() and buscar_conocimiento is not None:
+        try:
+            fragmentos_rag = await buscar_conocimiento(query_rag.strip(), limit=4)
+        except Exception:
+            logger.warning("turno %s: búsqueda RAG falló", crm_conv_id, exc_info=True)
     system = build_system_prompt(
         profile=profile,
         context=context,
@@ -540,6 +550,7 @@ async def _responder(
         tz=tz,
         recordatorios=bool(getattr(ctx.crm, "supports_agenda_v2", False)),
         canal=next((m.channel for m in inbound if m.channel), None),
+        fragmentos_rag=fragmentos_rag,
     )
     if turno.atencion_humana:
         # vocerocrm-cloud 238: vuelve tras una persona del equipo. Sin el campo

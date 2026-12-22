@@ -278,6 +278,26 @@ class CrmClient:
         data: dict[str, Any] = resp.json()
         return data
 
+    async def buscar_conocimiento(self, query: str, limit: int = 4) -> list[dict[str, Any]]:
+        """Fragmentos de la base de documentos del CRM que responden a la consulta."""
+        try:
+            resp = await self._request(
+                "POST",
+                "/api/bot/kb/search",
+                json={"query": query, "limit": limit},
+            )
+        except Exception:
+            logger.warning("búsqueda de conocimiento falló", exc_info=True)
+            return []
+        if resp.status_code != 200:
+            return []
+        try:
+            data: dict[str, Any] = resp.json()
+        except Exception:
+            return []
+        results = data.get("results")
+        return results if isinstance(results, list) else []
+
     async def send_message(self, conversation_id: str, text: str) -> dict[str, Any]:
         resp = await self._request(
             "POST",
