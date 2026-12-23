@@ -34,7 +34,7 @@ AVISO = (
     "despacho del CRM. Contesté 503 para que Meta lo reintente: devuélvele el "
     "webhook al CRM (override de la WABA o del número hacia "
     "/api/webhooks/wa/<token> del CRM) y pon BRAIN_DISPATCH_URL en el CRM "
-    "apuntando a /vocero/dispatch de Nea."
+    "apuntando a /activa/dispatch de Nea."
 )
 
 

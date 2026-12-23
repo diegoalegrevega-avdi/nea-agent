@@ -1,8 +1,8 @@
 """Fixtures compartidas: MemoryStore, LLM fake, CRM real contra respx, app ASGI.
 
 Desde la 2.0 (spec 031) a Nea solo le entran despachos del CRM. `despachar`
-arma el evento con la forma de la raíz (`armarEvento` de vocero-crm), lo firma
-con `CRM_BOT_API_KEY` como el CRM, lo entrega por `/vocero/dispatch` y vacía
+arma el evento con la forma de la raíz (`armarEvento` de activacrm), lo firma
+con `CRM_BOT_API_KEY` como el CRM, lo entrega por `/activa/dispatch` y vacía
 la cola durable como lo haría su worker.
 """
 from __future__ import annotations
@@ -195,9 +195,9 @@ async def despachar(
     ctx = ctx or client._transport.app.state.ctx  # type: ignore[attr-defined]
     cuerpo = json.dumps(evento_despacho(**kwargs)).encode()
     resp = await client.post(
-        "/vocero/dispatch",
+        "/activa/dispatch",
         content=cuerpo,
-        headers={"x-vocero-signature": firmar(cuerpo, ctx.settings.dispatch_secret)},
+        headers={"x-activa-signature": firmar(cuerpo, ctx.settings.dispatch_secret)},
     )
     tarea = asyncio.create_task(vaciar_cola(ctx))
     if esperar:

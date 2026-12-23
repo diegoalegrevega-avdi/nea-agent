@@ -1,7 +1,7 @@
 """031 — Nea recibe el despacho de Vocero raíz: la única entrada desde la 2.0.
 
 `CUERPO_GEMELO` y `FIRMA_GEMELA` están copiados byte a byte de
-`tests/unit/despacho-contrato.test.ts` en vocero-crm. Si el CRM cambia el
+`tests/unit/despacho-contrato.test.ts` en activacrm. Si el CRM cambia el
 cuerpo o cómo lo firma, esa prueba se pone roja allá; si Nea deja de aceptarlo,
 esta se pone roja aquí. Cambiar un lado sin el otro rompe una prueba, no una
 instalación.
@@ -57,9 +57,9 @@ async def test_el_cuerpo_gemelo_entra_firmado_con_la_llave_del_bot():
     ctx = make_ctx(make_settings(crm_bot_api_key=SECRETO_GEMELO))
     async with _cliente(ctx) as client:
         resp = await client.post(
-            "/vocero/dispatch",
+            "/activa/dispatch",
             content=CUERPO_GEMELO,
-            headers={"x-vocero-signature": FIRMA_GEMELA},
+            headers={"x-activa-signature": FIRMA_GEMELA},
         )
     assert resp.status_code == 200
     # En la cola durable, como cualquier despacho: se procesa fuera de la ruta.
@@ -71,9 +71,9 @@ async def test_otra_llave_o_sin_firma_es_401():
     ctx = make_ctx(make_settings(crm_bot_api_key="otra-llave"))
     async with _cliente(ctx) as client:
         con_otra = await client.post(
-            "/vocero/dispatch", content=CUERPO_GEMELO, headers={"x-vocero-signature": FIRMA_GEMELA}
+            "/activa/dispatch", content=CUERPO_GEMELO, headers={"x-activa-signature": FIRMA_GEMELA}
         )
-        sin_firma = await client.post("/vocero/dispatch", content=CUERPO_GEMELO)
+        sin_firma = await client.post("/activa/dispatch", content=CUERPO_GEMELO)
     assert (con_otra.status_code, sin_firma.status_code) == (401, 401)
     assert not getattr(ctx.store, "dispatch_inbox", {})
     await ctx.crm.aclose()
@@ -84,7 +84,7 @@ async def test_sin_llave_configurada_no_entra_nada():
     ctx = make_ctx(make_settings(crm_bot_api_key=""))
     async with _cliente(ctx) as client:
         resp = await client.post(
-            "/vocero/dispatch", content=CUERPO_GEMELO, headers={"x-vocero-signature": firmar(CUERPO_GEMELO, "")}
+            "/activa/dispatch", content=CUERPO_GEMELO, headers={"x-activa-signature": firmar(CUERPO_GEMELO, "")}
         )
     assert resp.status_code == 401
     await ctx.crm.aclose()
@@ -161,7 +161,7 @@ async def test_sin_canal_en_el_despacho_vale_el_del_contacto(respx_mock):
     del evento["conversation"]["channel"]
     cuerpo = json.dumps(evento).encode()
     async with _cliente(ctx) as client:
-        await client.post("/vocero/dispatch", content=cuerpo, headers={"x-vocero-signature": firmar(cuerpo)})
+        await client.post("/activa/dispatch", content=cuerpo, headers={"x-activa-signature": firmar(cuerpo)})
         await vaciar_cola(ctx)
     assert "agente de IA de Messenger" in ctx.llm.calls[0]["messages"][0]["content"]
     await ctx.crm.aclose()

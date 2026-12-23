@@ -60,7 +60,7 @@ logger = logging.getLogger("nea.multiorg")
 # Separación de dominio. Tiene que ser EXACTAMENTE la misma cadena que usa
 # `src/server/brains/deployment.ts` en el CRM: es un contrato entre dos
 # repositorios, y un guion de diferencia lo rompe entero sin decir por qué.
-DOMINIO = "vocero:cerebro:v1"
+DOMINIO = "activa:cerebro:v1"
 
 
 def credencial_derivada(secreto_despliegue: str, organization_id: str) -> str:
@@ -175,7 +175,7 @@ class RegistroDeOrganizaciones:
                 model,
                 transcribe_model=transcribe,
                 base_url=base_url,
-                default_headers={"X-Vocero-Organization": slug},
+                default_headers={"X-Activa-Organization": slug},
                 # Los ajustes de velocidad son de esta Nea, no del miembro:
                 # el CRM reenvia el cuerpo TAL CUAL, asi que `extra_body`
                 # llega al proveedor igual que en mono-organizacion.
@@ -192,7 +192,7 @@ class RegistroDeOrganizaciones:
         """Cliente HTTP del CRM para UN ensayo (app/ensayo.py), sin caché.
 
         Lleva la credencial derivada de esa organización Y la ficha del
-        ensayo (`X-Vocero-Ensayo`), que el CRM firmó para ESA organización y
+        ensayo (`X-Activa-Ensayo`), que el CRM firmó para ESA organización y
         ESA conversación inventada. Con ella el CRM contesta los huecos sin
         registrarlos como oferta. No se cachea: la ficha caduca en minutos y
         un cliente compartido la mezclaría con los turnos de verdad.
@@ -203,8 +203,8 @@ class RegistroDeOrganizaciones:
             base_url=self._base_url.rstrip("/"),
             headers={
                 "Authorization": f"Bearer {credencial_derivada(self._secreto, organization_id)}",
-                "X-Vocero-Organization": slug,
-                "X-Vocero-Ensayo": ficha,
+                "X-Activa-Organization": slug,
+                "X-Activa-Ensayo": ficha,
             },
             timeout=15.0,
         )
@@ -232,7 +232,7 @@ class RegistroDeOrganizaciones:
             # Un ensayo es de texto: no transcribe.
             transcribe_model="",
             base_url=base_url,
-            default_headers={"X-Vocero-Organization": slug, "X-Vocero-Ensayo": ficha},
+            default_headers={"X-Activa-Organization": slug, "X-Activa-Ensayo": ficha},
             reasoning_effort=por_defecto.llm_reasoning_effort,
             provider_sort=por_defecto.llm_provider_sort,
             timeout=por_defecto.llm_timeout_seconds,

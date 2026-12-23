@@ -1,4 +1,4 @@
-"""038 — Nea mueve al lead de etapa (`POST /api/bot/stage` de vocero-crm).
+"""038 — Nea mueve al lead de etapa (`POST /api/bot/stage` de activacrm).
 
 La herramienta `move_stage` se le enseña al modelo solo si el perfil tiene
 `etapa` encendida y el contexto del turno trae `lead.nextStages` con algo: un

@@ -1,4 +1,4 @@
-"""036 (D6 de vocero-crm) — Junto a Vocero raíz, Nea piensa por el CRM.
+"""036 (D6 de activacrm) — Junto a Vocero raíz, Nea piensa por el CRM.
 
 Con `LLM_API_KEY` vacía la llave del modelo vive en Ajustes → IA del CRM, y
 `POST {CRM}/api/bot/llm/*` (compatible con OpenAI) la pone al reenviar. Nea
@@ -76,14 +76,14 @@ def test_con_llave_propia_no():
 @pytest.mark.parametrize("organizacion", ["", "mi-negocio"])
 def test_en_cloud_nunca(organizacion):
     """Cloud tiene su propio contrato (`/api/brains/llm`), no este."""
-    s = make_settings(llm_api_key="", vocero_mode="cloud", crm_organization=organizacion)
+    s = make_settings(llm_api_key="", activa_mode="cloud", crm_organization=organizacion)
     assert not s.piensa_por_el_crm
 
 
 def test_el_arranque_elige_el_cliente_por_modo():
     assert isinstance(_cliente(make_settings(llm_api_key=""), None), LlmPorElCrm)
     assert isinstance(_cliente(make_settings(llm_api_key="sk-propia"), None), OpenAiLlm)
-    multi = make_settings(llm_api_key="", vocero_mode="cloud", crm_organization="")
+    multi = make_settings(llm_api_key="", activa_mode="cloud", crm_organization="")
     assert isinstance(_cliente(multi, None), LlmSinOrganizacion)
 
 
@@ -299,7 +299,7 @@ class _WorkerQuieto:
 
 
 async def test_arranca_sin_LLM_API_KEY_y_dice_crm_en_health(monkeypatch, respx_mock):
-    monkeypatch.setenv("VOCERO_MODE", "")
+    monkeypatch.setenv("ACTIVA_MODE", "")
     monkeypatch.setenv("CRM_BASE_URL", CRM_URL)
     monkeypatch.setenv("CRM_BOT_API_KEY", "llave-del-bot-de-prueba")
     monkeypatch.setenv("LLM_API_KEY", "")
@@ -333,8 +333,8 @@ async def test_arranca_sin_LLM_API_KEY_y_dice_crm_en_health(monkeypatch, respx_m
     [
         ({"llm_api_key": "sk-propia"}, "propia"),
         ({"llm_api_key": ""}, "crm"),
-        ({"llm_api_key": "", "vocero_mode": "cloud", "crm_organization": ""}, "crm"),
-        ({"llm_api_key": "sk-x", "vocero_mode": "cloud", "crm_organization": "uno"}, "propia"),
+        ({"llm_api_key": "", "activa_mode": "cloud", "crm_organization": ""}, "crm"),
+        ({"llm_api_key": "sk-x", "activa_mode": "cloud", "crm_organization": "uno"}, "propia"),
     ],
 )
 def test_health_dice_con_que_llave_piensa(ajustes, esperado):

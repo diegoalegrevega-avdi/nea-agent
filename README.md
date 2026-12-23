@@ -7,7 +7,7 @@ Nea es un microservicio (FastAPI + Postgres) que atiende los mensajes de tu
 negocio: conversa con cada lead como un humano bien entrenado, lo califica
 según TUS criterios, y agenda citas reales en tu calendario — o lo despide con
 dignidad cuando no es fit. Funciona en pareja con
-[Vocero CRM](https://github.com/kevinrivm/vocero-crm): el CRM es la fuente de
+[Activa CRM](https://github.com/diegoalegrevega-avdi/ActivaCRM): el CRM es la fuente de
 verdad (contactos, bandeja, pipeline, calendario, envío a Meta) y Nea es el
 cerebro conversacional.
 
@@ -51,7 +51,7 @@ herramientas, reglas de hostilidad y escalado, los NUNCA duros) vive en
 de un `BusinessProfile` que se resuelve en este orden (`app/profile.py`):
 
 1. **`GET /api/bot/profile` del CRM** — el agent profile + knowledge base que
-   editas en la UI de Vocero (nombre del agente, tono, instrucciones, reglas
+   editas en la UI de Activa CRM (nombre del agente, tono, instrucciones, reglas
    de escalado, saludo, P/R aprobadas). Cache con TTL de 5 min: los cambios
    llegan sin reiniciar el bot.
 2. **Brief local** — un markdown libre apuntado por `BRIEF_PATH` (ver
@@ -65,10 +65,10 @@ Desde la 2.0, el CRM recibe todo y Nea solo piensa:
 
 ```
 Meta (WhatsApp) ─┐
-Zernio (Instagram, Messenger, TikTok) ─┴─ webhook ──► Vocero CRM
+Zernio (Instagram, Messenger, TikTok) ─┴─ webhook ──► Activa CRM
                                                         │  guarda el mensaje (ya está en la bandeja)
                                                         │  junta la ráfaga
-                                                        ▼  POST /vocero/dispatch, firmado
+                                                        ▼  POST /activa/dispatch, firmado
                                                        Nea (este repo)
                                                         │  contexto del CRM → LLM + tools
                                                         └─ contesta SIEMPRE por {CRM}/api/bot/*
@@ -80,7 +80,7 @@ cola durable (`dispatch_inbox`, en su Postgres) y piensa después; el CRM
 reintenta lo que no se le acusó y, si Nea no contesta, le pasa la conversación
 a una persona. Un mismo mensaje puede venir en dos despachos (la ráfaga viaja
 completa cada vez): Nea lo lee una sola vez. El contrato está en
-`vocero-crm/specs/021-despacho-estandar/contracts/despacho.md`, y una prueba
+`activacrm/specs/021-despacho-estandar/contracts/despacho.md`, y una prueba
 gemela (`tests/test_despacho_raiz.py`) fija el cuerpo y la firma byte a byte.
 
 Nea 1.x recibía el webhook de Meta y se lo reenviaba al CRM (el «relay»). Eso
@@ -91,18 +91,18 @@ Secret de Meta en dos lugares: se fue en la 2.0. Cómo actualizar:
 Herramientas del LLM: `update_ficha` (calificación), `propose_slots` /
 `book_session` / `reschedule_session` (agenda, solo si el CRM agenda),
 `route_out` (no califica; comparte los recursos alternativos del perfil),
-`handoff` (pausa la IA en el CRM). En modo cloud, con la agenda v2 de Vocero
+`handoff` (pausa la IA en el CRM). En modo cloud, con la agenda v2 de Activa CRM
 Cloud, también `list_bookings` y `cancel_session`.
 
-### Modo cloud (opcional): detrás de un Vocero multitenant
+### Modo cloud (opcional): detrás de un Activa CRM multitenant
 
-Con `VOCERO_MODE=cloud` el despacho llega de un Vocero multitenant: viene
+Con `ACTIVA_MODE=cloud` el despacho llega de un Activa CRM multitenant: viene
 firmado con el secreto de la organización y Nea contesta por `/api/brains/*`:
 
 ```
-Meta ──► Vocero CRM (multitenant)
+Meta ──► Activa CRM (multitenant)
              │  el mensaje YA está en la bandeja
-             ▼  POST /vocero/dispatch (firmado con el secreto de la org)
+             ▼  POST /activa/dispatch (firmado con el secreto de la org)
            Nea
              └─ contesta por POST {CRM}/api/brains/* con ese mismo secreto
 ```
@@ -121,7 +121,7 @@ clave de LLM son los de él.
 
 - El secreto es del **despliegue**, no de una organización. Con él se verifica
   todo despacho, y de él se **deriva** la credencial de cada negocio:
-  `HMAC-SHA256(secreto, "vocero:cerebro:v1:{organizationId}")` en base64url.
+  `HMAC-SHA256(secreto, "activa:cerebro:v1:{organizationId}")` en base64url.
   Nea la calcula; el CRM no se la manda.
 - **Cada negocio paga su propio consumo, y su clave no llega hasta aquí.**
   Quien piensa es el CRM: Nea le pide por `/api/brains/llm` —un endpoint
@@ -149,12 +149,12 @@ El despliegue lo registra el dueño de la plataforma desde el CRM
 (`pnpm cerebro:registrar`), y cada miembro lo elige en Ajustes → Cerebro: sin
 URL que pegar ni secreto que copiar, porque el secreto no es suyo.
 
-Sin la bandera, Nea habla con Vocero raíz por `/api/bot/*`. Las variables
+Sin la bandera, Nea habla con Activa CRM raíz por `/api/bot/*`. Las variables
 del modo cloud están en `.env.example`.
 
-## Instalar: Nea junto a Vocero raíz
+## Instalar: Nea junto a Activa CRM raíz
 
-Así se instala en el modo estándar (sin `VOCERO_MODE`): el CRM recibe a Meta y
+Así se instala en el modo estándar (sin `ACTIVA_MODE`): el CRM recibe a Meta y
 a Zernio, y le despacha cada ráfaga a Nea. Nea no tiene el token de WhatsApp
 ni le escribe a Meta: **todo lo que el lead recibe sale por
 `POST {CRM}/api/bot/messages`**, y es el CRM quien lo envía y lo deja en la
@@ -165,12 +165,12 @@ Qué cambia en cada versión y cómo actualizar una Nea que ya corre:
 
 ### 1. Lo que pone el CRM
 
-En las variables de Vocero raíz:
+En las variables de Activa CRM raíz:
 
 - `BOT_API_KEY` (`openssl rand -hex 32`) abre `/api/bot/*` **y firma cada
   despacho**. La misma va en Nea como `CRM_BOT_API_KEY`.
-- `BRAIN_DISPATCH_URL`: a dónde despachar, `https://nea.tu-dominio.com/vocero/dispatch`
-  (o la dirección interna, `http://nea:8000/vocero/dispatch`, si los dos viven
+- `BRAIN_DISPATCH_URL`: a dónde despachar, `https://nea.tu-dominio.com/activa/dispatch`
+  (o la dirección interna, `http://nea:8000/activa/dispatch`, si los dos viven
   en la misma red de Coolify).
 - `AGENDA=on` si quieres que Nea agende: viene apagada. Nea lo detecta al
   arrancar y lo vuelve a preguntar cada minuto (`AGENDA_PROBE_TTL_SECONDS`),
@@ -186,18 +186,18 @@ Y en la app del CRM:
 - El número de WhatsApp conectado (Configuración → WhatsApp) y, si los usas,
   Instagram, Messenger o TikTok (Ajustes → Canales). El webhook de Meta es el
   del CRM: ya no se mueve a ningún lado.
-- Con el despacho activo, el agente incluido de Vocero se calla solo: no hay
+- Con el despacho activo, el agente incluido de Activa CRM se calla solo: no hay
   doble respuesta.
 
 ### 2. Nea desde la imagen
 
-Cada tag `vX.Y.Z` de este repo publica `ghcr.io/kevinrivm/nea-agent:X.Y.Z`
+Cada tag `vX.Y.Z` de este repo publica `ghcr.io/diegoalegrevega-avdi/nea-agent:X.Y.Z`
 (además de `X.Y` y `latest`) para `linux/amd64`, con la versión y el commit
 horneados para `/health` (`.github/workflows/imagen.yml`). Fija la etiqueta
 exacta, nunca `latest`:
 
 ```bash
-docker pull ghcr.io/kevinrivm/nea-agent:2.0.0
+docker pull ghcr.io/diegoalegrevega-avdi/nea-agent:2.0.0
 ```
 
 La imagen aplica las migraciones al arrancar (`migrations/*.sql`: son
@@ -209,7 +209,7 @@ En Coolify, dentro del proyecto del CRM:
 1. La base: **la misma del CRM** con `DATABASE_SCHEMA=nea` (Nea crea su
    esquema y no toca el del CRM), o un PostgreSQL aparte si lo prefieres (el CI
    prueba contra el 16).
-2. **+ New → Docker Image**: `ghcr.io/kevinrivm/nea-agent`, etiqueta `2.0.0`,
+2. **+ New → Docker Image**: `ghcr.io/diegoalegrevega-avdi/nea-agent`, etiqueta `2.0.0`,
    puerto `8000`. Con la dirección interna en `BRAIN_DISPATCH_URL` no necesita
    dominio público.
 3. Las variables mínimas de abajo, y deploy.
@@ -246,7 +246,7 @@ dale a tu servidor credenciales del registro, o Coolify no podrá descargarlo.
 | `LLM_TRANSCRIBE_MODEL` | El que oye las notas de voz. Fuera de OpenAI, uno que acepte audio: `google/gemini-2.5-flash` | `whisper-1`, que solo existe en OpenAI. Con otro proveedor, o pensando por el CRM, Nea usa `google/gemini-3.5-flash-lite` |
 | `ALLOWED_WA_IDS` | Mientras pruebas, tu número (`5215512345678`) o tu identidad de Instagram (`ig:…`) | Nea le contesta a todos |
 
-`VOCERO_MODE` se queda vacía: eso es el modo estándar. Lo demás (zona horaria,
+`ACTIVA_MODE` se queda vacía: eso es el modo estándar. Lo demás (zona horaria,
 candado de cierre, tiempos) tiene default y está explicado en
 [`.env.example`](.env.example). Los nombres viejos `OPENAI_*` siguen
 funcionando.
@@ -265,7 +265,7 @@ funcionando.
 
 Nea 1.x recibía el webhook de Meta. En la 2.0 ese webhook vuelve al CRM:
 
-1. En el CRM, `BRAIN_DISPATCH_URL` hacia `/vocero/dispatch` de Nea, y redeploy.
+1. En el CRM, `BRAIN_DISPATCH_URL` hacia `/activa/dispatch` de Nea, y redeploy.
 2. **Quita el override del número** que apuntaba a Nea (el mismo `POST` con
    `"override_callback_uri": ""`): los webhooks vuelven al override de la WABA,
    que es el del CRM. Compruébalo con
@@ -303,26 +303,26 @@ secretos ni URLs.
 | `llm` | `crm` si piensa por el CRM (`LLM_API_KEY` vacía, o multi-organización); `propia` si usa su `LLM_API_KEY`. Nunca la llave ni la URL |
 | `webhookDeMeta.ultimoEn` | La última vez que Meta le mandó un webhook a Nea (ISO 8601, UTC), o `null`. Desde la 2.0 no debería pasar: si tiene fecha, el webhook todavía apunta a Nea y hay que devolvérselo al CRM (ver «Si vienes de Nea 1.x») |
 
-Vocero raíz lee este `/health` para su tarjeta «Quién responde a tus clientes»
+Activa CRM raíz lee este `/health` para su tarjeta «Quién responde a tus clientes»
 (pantalla Agente) si el CRM tiene `BRAIN_HEALTH_URL` con la dirección interna
 de Nea, p. ej. `http://nea:8000/health`.
 
 ## Desarrollo local
 
-Requisitos: Python 3.11+, un Postgres y un Vocero CRM con lo del paso 1.
+Requisitos: Python 3.11+, un Postgres y un Activa CRM con lo del paso 1.
 
 ```bash
-git clone https://github.com/kevinrivm/nea-agent && cd nea-agent
+git clone https://github.com/diegoalegrevega-avdi/nea-agent && cd nea-agent
 python -m venv .venv && . .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env                            # llena los REEMPLAZA_...
 uvicorn app.main:app --port 8000                # migraciones corren al arranque
 ```
 
-Los mensajes entran por `POST /vocero/dispatch`. Un despacho a mano tiene que
-llevar `x-vocero-signature: sha256=<HMAC-SHA256 del cuerpo crudo con
+Los mensajes entran por `POST /activa/dispatch`. Un despacho a mano tiene que
+llevar `x-activa-signature: sha256=<HMAC-SHA256 del cuerpo crudo con
 CRM_BOT_API_KEY>`; lo más simple es correr el CRM en local con
-`BRAIN_DISPATCH_URL=http://127.0.0.1:8000/vocero/dispatch` y escribirle como
+`BRAIN_DISPATCH_URL=http://127.0.0.1:8000/activa/dispatch` y escribirle como
 cliente (como hace `scripts/e2e_contra_raiz.py`).
 
 ### Probar en seco
@@ -342,7 +342,7 @@ cliente (como hace `scripts/e2e_contra_raiz.py`).
   desde una línea tester vía [Evolution API](https://doc.evolution-api.com/),
   con pausas mínimas, tope de mensajes y kill-switch de archivo.
 
-### Prueba de punta a punta contra Vocero raíz
+### Prueba de punta a punta contra Activa CRM raíz
 
 `scripts/e2e_contra_raiz.py` monta el par como se instala en modo estándar
 (Meta → CRM → despacho a Nea; Nea contesta por `/api/bot/*`) y hace de Meta y
@@ -351,7 +351,7 @@ firmados con `META_APP_SECRET`, y comprueba lo observable en la API del CRM,
 su base y el outbox del wa-mock. Nada sale a Meta ni a WhatsApp: el CRM envía por su
 wa-mock.
 
-**Requisitos**: un checkout de [vocero-crm](https://github.com/kevinrivm/vocero-crm)
+**Requisitos**: un checkout de [activacrm](https://github.com/diegoalegrevega-avdi/ActivaCRM)
 con `pnpm install` hecho (el guion lo arranca con `next dev` y le aplica las
 migraciones), Node en el `PATH`, este repo con sus dependencias, y un Postgres
 con una base (vacía o de una corrida anterior): el CRM en `public` y Nea en su
@@ -371,7 +371,7 @@ Lo demás (`BOT_API_KEY`, `META_APP_SECRET`, el token del webhook del CRM,
 secretos de sesión y de cifrado) lo inventa cada corrida.
 
 ```bash
-python scripts/e2e_contra_raiz.py --crm-dir ../vocero-crm \
+python scripts/e2e_contra_raiz.py --crm-dir ../activacrm \
   --env-file ../.env --env-file ./runtime-e2e.env --out ./e2e-salida
 # --escenarios 1-5,9 para correr solo algunos · --presupuesto 0.50 (USD)
 ```
@@ -452,4 +452,4 @@ que definen la personalidad:
 
 ## Licencia
 
-[MIT](LICENSE) — igual que Vocero. Úsalo, véndelo instalado, modifícalo.
+[MIT](LICENSE) — igual que Activa CRM. Úsalo, véndelo instalado, modifícalo.

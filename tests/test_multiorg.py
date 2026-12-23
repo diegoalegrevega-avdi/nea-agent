@@ -45,7 +45,7 @@ def test_credencial_es_hmac_base64url_sin_relleno():
     esperado = base64.urlsafe_b64encode(
         hmac.new(
             SECRETO.encode(),
-            f"vocero:cerebro:v1:{ORG}".encode(),
+            f"activa:cerebro:v1:{ORG}".encode(),
             hashlib.sha256,
         ).digest()
     ).rstrip(b"=").decode()
@@ -60,7 +60,7 @@ def test_credencial_coincide_con_la_del_crm():
     un 401 mudo. El valor sale de:
 
         createHmac("sha256", SECRETO)
-          .update("vocero:cerebro:v1:org_abc123")
+          .update("activa:cerebro:v1:org_abc123")
           .digest("base64url")
     """
     assert credencial_derivada(SECRETO, ORG) == (
@@ -148,7 +148,7 @@ def test_el_llm_dice_de_que_organizacion_es_cada_llamada():
     reg = RegistroDeOrganizaciones("http://crm", SECRETO)
     cliente = reg.llm(ORG, "mi-negocio", {"model": "a/b"}, Settings())
     cabeceras = cliente._client.default_headers or {}
-    assert cabeceras.get("X-Vocero-Organization") == "mi-negocio"
+    assert cabeceras.get("X-Activa-Organization") == "mi-negocio"
 
 
 def test_el_modelo_que_conversa_cae_al_de_la_instancia():
@@ -227,7 +227,7 @@ async def test_el_centinela_deja_arrancar_y_apagar():
 
 def _ctx(multi: bool) -> AppContext:
     settings = Settings(
-        vocero_mode="cloud" if multi else "",
+        activa_mode="cloud" if multi else "",
         crm_organization="" if multi else "unica",
         crm_brain_secret=SECRETO,
     )
@@ -333,7 +333,7 @@ class _WorkerQuieto:
 @pytest.fixture
 def arranque_multiorg(monkeypatch):
     """Producción tal cual: cloud, sin organización fija y sin llave de nadie."""
-    monkeypatch.setenv("VOCERO_MODE", "cloud")
+    monkeypatch.setenv("ACTIVA_MODE", "cloud")
     monkeypatch.setenv("CRM_BASE_URL", "http://vocero-cloud:3000")
     monkeypatch.setenv("CRM_BRAIN_SECRET", "secreto-del-despliegue-de-32-caracteres")
     monkeypatch.setenv("DATABASE_URL", "postgres://no-se-usa")

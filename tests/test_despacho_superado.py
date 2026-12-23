@@ -105,7 +105,7 @@ async def test_la_raiz_no_conoce_el_campo_y_no_lo_recibe():
 
 
 def _ctx(monkeypatch):
-    ctx = make_ctx(make_settings(vocero_mode="cloud", crm_organization="a", crm_brain_secret="s"))
+    ctx = make_ctx(make_settings(activa_mode="cloud", crm_organization="a", crm_brain_secret="s"))
     ctx.crm.post_typing = AsyncMock()
     ctx.crm.post_handoff = AsyncMock()
     ctx.crm.put_ficha = AsyncMock(return_value={"ficha": {}})

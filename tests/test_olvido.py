@@ -53,7 +53,7 @@ CONV = "cv_gemela1"
 def cloud(**ajustes):
     return make_ctx(
         make_settings(
-            vocero_mode="cloud",
+            activa_mode="cloud",
             crm_organization="gemela",
             crm_brain_secret=SECRETO_GEMELO,
             **ajustes,
@@ -67,9 +67,9 @@ def firmar(cuerpo: bytes, secreto: str = SECRETO_GEMELO) -> str:
 
 async def enviar(client, cuerpo: bytes, firma: str | None = None):
     return await client.post(
-        "/vocero/dispatch",
+        "/activa/dispatch",
         content=cuerpo,
-        headers={"x-vocero-signature": firma or firmar(cuerpo)},
+        headers={"x-activa-signature": firma or firmar(cuerpo)},
     )
 
 
@@ -241,7 +241,7 @@ async def test_un_aviso_tardio_no_borra_la_conversacion_nueva():
 async def test_multiorg_solo_olvida_en_la_organizacion_del_evento():
     # La misma persona le escribe a dos negocios: borrar en uno no toca al otro.
     ctx = make_ctx(
-        make_settings(vocero_mode="cloud", crm_organization="", crm_brain_secret=SECRETO_GEMELO)
+        make_settings(activa_mode="cloud", crm_organization="", crm_brain_secret=SECRETO_GEMELO)
     )
     assert ctx.settings.multi_org
     borrada = await con_memoria(ctx, "org_gemela")
@@ -257,7 +257,7 @@ async def test_multiorg_solo_olvida_en_la_organizacion_del_evento():
 
 async def test_multiorg_sin_organizacion_es_422():
     ctx = make_ctx(
-        make_settings(vocero_mode="cloud", crm_organization="", crm_brain_secret=SECRETO_GEMELO)
+        make_settings(activa_mode="cloud", crm_organization="", crm_brain_secret=SECRETO_GEMELO)
     )
     evento = json.loads(CUERPO_GEMELO)
     del evento["organization"]

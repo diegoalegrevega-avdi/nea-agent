@@ -306,7 +306,8 @@ def validar(payload: Any) -> str | None:
     return None
 
 
-@router.post("/vocero/ensayo")
+@router.post("/activa/ensayo")
+@router.post("/vocero/ensayo", include_in_schema=False)
 async def recibir(request: Request) -> Any:
     """Corre el ensayo en la misma petición y devuelve lo que contestó el agente.
 
@@ -319,7 +320,7 @@ async def recibir(request: Request) -> Any:
         # Solo Vocero Cloud ensaya así: el raíz tiene su Laboratorio.
         return JSONResponse({"error": "no disponible"}, status_code=404)
     body = await limited_body(request)
-    if not firma_valida(body, request.headers.get("x-vocero-signature"), ctx.settings.dispatch_secret):
+    if not firma_valida(body, (request.headers.get("x-activa-signature") or request.headers.get("x-vocero-signature")), ctx.settings.dispatch_secret):
         logger.warning("ensayo con firma inválida o ausente — 401")
         return JSONResponse({"error": "firma inválida"}, status_code=401)
     try:

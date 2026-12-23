@@ -159,7 +159,7 @@ def _avisar_obsoletas() -> None:
         logger.warning(
             "estas variables ya no se usan desde la 2.0 y se pueden quitar: %s. "
             "Nea ya no recibe el webhook de Meta: lo recibe el CRM y se lo "
-            "despacha (BRAIN_DISPATCH_URL en el CRM → /vocero/dispatch de Nea).",
+            "despacha (BRAIN_DISPATCH_URL en el CRM → /activa/dispatch de Nea).",
             ", ".join(puestas),
         )
 

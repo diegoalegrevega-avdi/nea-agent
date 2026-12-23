@@ -78,8 +78,8 @@ async def test_un_webhook_de_meta_sale_en_health_y_no_lo_tumba():
 @pytest.mark.parametrize(
     "ajustes,modo",
     [
-        ({"vocero_mode": "cloud", "crm_organization": "mi-negocio"}, "cloud"),
-        ({"vocero_mode": "cloud", "crm_organization": ""}, "multiorg"),
+        ({"activa_mode": "cloud", "crm_organization": "mi-negocio"}, "cloud"),
+        ({"activa_mode": "cloud", "crm_organization": ""}, "multiorg"),
     ],
 )
 async def test_en_cloud_dice_su_modo(ajustes, modo):

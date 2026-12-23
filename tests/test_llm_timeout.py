@@ -139,7 +139,7 @@ class _WorkerQuieto:
 
 
 async def test_el_arranque_de_siempre_arma_el_llm_con_el_tope(monkeypatch, respx_mock):
-    monkeypatch.setenv("VOCERO_MODE", "")
+    monkeypatch.setenv("ACTIVA_MODE", "")
     monkeypatch.setenv("CRM_BASE_URL", CRM_URL)
     monkeypatch.setenv("LLM_API_KEY", "sk-prueba")
     monkeypatch.setenv("LLM_TIMEOUT_SECONDS", "20")

@@ -203,7 +203,7 @@ def _rutas_cloud(respx_mock, con_llm: bool = False) -> dict:
 def _ctx_cloud_de_un_negocio(store=None) -> AppContext:
     return AppContext(
         settings=make_settings(
-            vocero_mode="cloud", crm_organization="negocio-a", crm_brain_secret=SECRETO
+            activa_mode="cloud", crm_organization="negocio-a", crm_brain_secret=SECRETO
         ),
         store=store or MemoryStore(),
         crm=BrainsCrmClient(CRM_URL, SECRETO, "negocio-a"),
@@ -227,7 +227,7 @@ async def test_cloud_el_handoff_de_emergencia_va_por_el_cerebro(respx_mock):
     peticion = rutas["handoff"].calls[0].request
     assert json.loads(peticion.content) == {"conversationId": CONV, "reason": "error"}
     assert peticion.headers["authorization"] == f"Bearer {SECRETO}"
-    assert peticion.headers["x-vocero-organization"] == "negocio-a"
+    assert peticion.headers["x-activa-organization"] == "negocio-a"
 
 
 async def test_cloud_sabe_la_conversacion_desde_el_despacho(respx_mock):
@@ -260,7 +260,7 @@ async def test_multiorg_el_handoff_lleva_la_credencial_de_esa_organizacion(
     monkeypatch.setattr(turn, "build_system_prompt", prompt_roto)
     ctx = AppContext(
         settings=Settings(
-            _env_file=None, vocero_mode="cloud", crm_organization="",
+            _env_file=None, activa_mode="cloud", crm_organization="",
             crm_brain_secret=SECRETO, crm_base_url=CRM_URL,
         ),
         store=MemoryStore(),
@@ -280,4 +280,4 @@ async def test_multiorg_el_handoff_lleva_la_credencial_de_esa_organizacion(
     assert peticion.headers["authorization"] == (
         f"Bearer {credencial_derivada(SECRETO, 'org_1')}"
     )
-    assert peticion.headers["x-vocero-organization"] == "negocio-a"
+    assert peticion.headers["x-activa-organization"] == "negocio-a"

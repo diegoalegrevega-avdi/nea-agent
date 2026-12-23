@@ -125,7 +125,8 @@ def _nombres(valor: Any) -> list[str]:
     ]
 
 
-@router.post("/vocero/dispatch")
+@router.post("/activa/dispatch")
+@router.post("/vocero/dispatch", include_in_schema=False)
 async def recibir(request: Request) -> Any:
     """Confirma el ACK después de persistir; el worker procesa fuera de la ruta.
 
@@ -136,7 +137,7 @@ async def recibir(request: Request) -> Any:
 
     if not firma_valida(
         body,
-        request.headers.get("x-vocero-signature"),
+        (request.headers.get("x-activa-signature") or request.headers.get("x-vocero-signature")),
         ctx.settings.dispatch_secret,
     ):
         logger.warning("despacho con firma inválida o ausente — 401")

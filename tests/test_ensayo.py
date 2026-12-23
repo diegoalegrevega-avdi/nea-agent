@@ -38,7 +38,7 @@ SLOT = "2026-11-10T16:00:00.000Z"
 def _ctx() -> AppContext:
     settings = Settings(
         _env_file=None,
-        vocero_mode="cloud",
+        activa_mode="cloud",
         crm_organization="",
         crm_brain_secret=SECRETO,
         crm_base_url=CRM,
@@ -99,7 +99,7 @@ async def _post(ctx: AppContext, payload: dict, secreto: str = SECRETO) -> httpx
     app = create_app(ctx=ctx)
     cuerpo = json.dumps(payload).encode()
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://nea.test") as c:
-        return await c.post("/vocero/ensayo", content=cuerpo, headers={"x-vocero-signature": firmar(cuerpo, secreto)})
+        return await c.post("/activa/ensayo", content=cuerpo, headers={"x-activa-signature": firmar(cuerpo, secreto)})
 
 
 @pytest.mark.asyncio
@@ -133,8 +133,8 @@ async def test_agendamiento_completo_sin_que_salga_nada():
     for llamada in [*modelo.calls, *huecos.calls]:
         req = llamada.request
         assert req.headers["authorization"] == f"Bearer {credencial_derivada(SECRETO, ORG)}"
-        assert req.headers["x-vocero-organization"] == SLUG
-        assert req.headers["x-vocero-ensayo"] == FICHA
+        assert req.headers["x-activa-organization"] == SLUG
+        assert req.headers["x-activa-ensayo"] == FICHA
     assert huecos.calls[0].request.url.params["conversationId"] == "cv_ensayo_1"
     # La llave de la plataforma no viaja nunca.
     assert all("sk-de-la-plataforma" not in str(c.request.headers) for c in modelo.calls)

@@ -1,7 +1,7 @@
 """Modo cloud: Nea detrás de un Vocero multitenant.
 
 Lo que fijan estos tests es la frontera entre los dos modos. Sin
-`VOCERO_MODE=cloud` nada de esto se activa y Nea se comporta como siempre —esa
+`ACTIVA_MODE=cloud` nada de esto se activa y Nea se comporta como siempre —esa
 es la garantía que protege a las instalaciones que ya existen—, y con la
 bandera cambia la superficie del CRM, la autenticación y por dónde entran los
 mensajes.
@@ -41,18 +41,18 @@ def firmar(cuerpo: bytes, secreto: str = SECRETO) -> str:
 class TestBandera:
     def test_sin_bandera_no_es_cloud(self) -> None:
         # La garantía que protege a toda instalación existente.
-        assert Settings(vocero_mode="").cloud_mode is False
+        assert Settings(activa_mode="").cloud_mode is False
 
     def test_con_la_bandera_si(self) -> None:
-        assert Settings(vocero_mode="cloud").cloud_mode is True
+        assert Settings(activa_mode="cloud").cloud_mode is True
 
     def test_tolera_mayusculas_y_espacios(self) -> None:
         # Copiado de una consola. Que no arranque en el modo que se pidió por
         # un espacio invisible es de las cosas más caras de diagnosticar.
-        assert Settings(vocero_mode=" Cloud ").cloud_mode is True
+        assert Settings(activa_mode=" Cloud ").cloud_mode is True
 
     def test_cualquier_otro_valor_es_el_modo_de_siempre(self) -> None:
-        assert Settings(vocero_mode="meta").cloud_mode is False
+        assert Settings(activa_mode="meta").cloud_mode is False
 
 
 # ── La firma del despacho ─────────────────────────────────────────────────
@@ -203,7 +203,7 @@ class TestCliente:
 
         pedido = ruta.calls.last.request
         assert pedido.headers["authorization"] == f"Bearer {SECRETO}"
-        assert pedido.headers["x-vocero-organization"] == "mi-negocio"
+        assert pedido.headers["x-activa-organization"] == "mi-negocio"
 
     @respx.mock
     async def test_responder_manda_el_despacho_que_contesta(
@@ -314,7 +314,7 @@ class TestCliente:
         assert mime == "audio/ogg; codecs=opus"
         pedido = ruta.calls.last.request
         assert pedido.headers["authorization"] == f"Bearer {SECRETO}"
-        assert pedido.headers["x-vocero-organization"] == "mi-negocio"
+        assert pedido.headers["x-activa-organization"] == "mi-negocio"
 
     async def test_sin_despacho_previo_no_hay_contexto(
         self, cliente: BrainsCrmClient

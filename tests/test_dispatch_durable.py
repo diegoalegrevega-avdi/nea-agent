@@ -20,13 +20,13 @@ def payload():
 
 
 def cloud():
-    return make_ctx(make_settings(vocero_mode="cloud", crm_organization="a", crm_brain_secret="test-brain-secret"))
+    return make_ctx(make_settings(activa_mode="cloud", crm_organization="a", crm_brain_secret="test-brain-secret"))
 
 
 async def post(client, ctx, data):
     body = json.dumps(data).encode()
     signature = hmac.new(ctx.settings.crm_brain_secret.encode(), body, hashlib.sha256).hexdigest()
-    return await client.post("/vocero/dispatch", content=body, headers={"x-vocero-signature": "sha256=" + signature})
+    return await client.post("/activa/dispatch", content=body, headers={"x-activa-signature": "sha256=" + signature})
 
 
 async def test_ack_is_durable_without_running_turn(monkeypatch):
@@ -54,7 +54,7 @@ async def test_db_failure_does_not_ack(monkeypatch):
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=create_app(ctx)), base_url="http://test") as client:
         assert (await post(client, ctx, payload())).status_code == 503
         assert (await post(client, ctx, {"organization": "malformed"})).status_code == 422
-        response = await client.post("/vocero/dispatch", content=b"x" * (2 * 1024 * 1024 + 1))
+        response = await client.post("/activa/dispatch", content=b"x" * (2 * 1024 * 1024 + 1))
         assert response.status_code == 413
     await ctx.crm.aclose()
 

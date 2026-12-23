@@ -215,7 +215,10 @@ class Settings(BaseSettings):
     # Con `crm_organization` vacía atiende a todos los que el CRM le suscriba
     # (ver `multi_org` más abajo). Entonces `llm_api_key` no se usa: la llave
     # es de cada miembro y la pone el CRM, no viaja hasta aquí.
-    vocero_mode: str = ""
+    activa_mode: str = Field(
+        default="",
+        validation_alias=AliasChoices("ACTIVA_MODE", "VOCERO_MODE"),
+    )
 
     # Secreto del cerebro, el que genera el CRM en Ajustes → Cerebro. Firma lo
     # que llega y autentica lo que sale: el mismo secreto en las dos
@@ -304,7 +307,7 @@ class Settings(BaseSettings):
         de una consola no deje a nadie preguntándose por qué no arrancó en el
         modo que pidió.
         """
-        return self.vocero_mode.strip().lower() == "cloud"
+        return self.activa_mode.strip().lower() == "cloud"
 
     @property
     def dispatch_secret(self) -> str:

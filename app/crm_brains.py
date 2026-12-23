@@ -102,7 +102,7 @@ class BrainsCrmClient(CrmClient):
             base_url=base_url.rstrip("/"),
             headers={
                 "Authorization": f"Bearer {secret}",
-                "X-Vocero-Organization": organization,
+                "X-Activa-Organization": organization,
             },
             timeout=timeout,
         )

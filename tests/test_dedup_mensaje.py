@@ -24,7 +24,7 @@ CONV = "cv_dedup1"
 def cloud():
     ctx = make_ctx(
         make_settings(
-            vocero_mode="cloud", crm_organization="a", crm_brain_secret="secreto-de-prueba"
+            activa_mode="cloud", crm_organization="a", crm_brain_secret="secreto-de-prueba"
         )
     )
     ctx.crm.post_typing = AsyncMock()

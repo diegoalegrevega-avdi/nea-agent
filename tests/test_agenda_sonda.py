@@ -319,7 +319,7 @@ class _WorkerQuieto:
 
 
 async def test_el_arranque_deja_armada_la_sonda(monkeypatch, respx_mock):
-    monkeypatch.setenv("VOCERO_MODE", "")
+    monkeypatch.setenv("ACTIVA_MODE", "")
     monkeypatch.setenv("CRM_BASE_URL", CRM_URL)
     monkeypatch.setenv("LLM_API_KEY", "sk-prueba")
     monkeypatch.setenv("AGENDA_PROBE_TTL_SECONDS", "15")
